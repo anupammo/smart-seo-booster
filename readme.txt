@@ -4,7 +4,7 @@ Tags: seo, audit, schema, performance, optimization
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,23 @@ Comprehensive SEO plugin with advanced content audit, schema markup, and PageSpe
 3. Review the comprehensive analysis and recommendations
 4. Implement suggested improvements for better SEO performance
 
+= SEO Guru and IndexNow (new in 2.2) =
+- **Audit in SEO Guru:** a dashboard widget, a page under Smart SEO Booster and a "Check in SEO Guru" link on every published post and page open a full audit in SEO Guru (score, fixes with copy-paste code, real-visitor speed, PDF report).
+- **IndexNow:** your site's key is served automatically at `/smart-seo-booster-indexnow.txt`. Send pages to Bing, Yandex, Seznam and Naver in one click, or switch on automatic sending when you publish or update a post (off by default).
+
+== External services ==
+
+This plugin can connect to the following services. Nothing is sent until you take the action described.
+
+**IndexNow** (api.indexnow.org, operated on behalf of participating search engines such as Microsoft Bing, Yandex, Seznam and Naver)
+- What is sent: your site's host name, its IndexNow key and the addresses of the pages being submitted.
+- When: when you press "Tell search engines" on the SEO Guru page, or, only if you switch it on, when you publish or update a public post or page. Password-protected and unpublished posts are never sent.
+- Terms and privacy: https://www.indexnow.org/terms and https://www.indexnow.org/faq
+
+**SEO Guru** (seoguru.anupammondal.in, by the author of this plugin)
+- What is sent: nothing automatically. The "Audit in SEO Guru" and "Check in SEO Guru" links open SEO Guru in your browser with the page address filled in. SEO Guru may then read your public key file at `/smart-seo-booster-indexnow.txt`.
+- Terms: https://seoguru.anupammondal.in/terms · Privacy: https://seoguru.anupammondal.in/privacy
+
 == Frequently Asked Questions ==
 
 = Does this plugin conflict with other SEO plugins? =
@@ -153,6 +170,11 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 
 == Changelog ==
 
+= 2.2.0 (2026-12-22) =
+* New: SEO Guru page, dashboard widget and "Check in SEO Guru" link on published posts and pages.
+* New: IndexNow. The key is served at /smart-seo-booster-indexnow.txt; send pages now, or automatically on publish and update (opt-in).
+* SEO Guru's "Tell search engines" button works on this site with no setup.
+
 = 2.1.0 (2025-01-04) =
 * **New**: WordPress 6.8 compatibility
 * **New**: Comprehensive 20+ point SEO analysis
@@ -188,6 +210,9 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 * WordPress admin integration
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Adds IndexNow (tell Bing and others about new and updated pages) and one-click audits in SEO Guru.
 
 = 2.1.0 =
 Major update with WordPress 6.8 compatibility, comprehensive SEO analysis, and modern PageSpeed Insights-style interface. Recommended for all users.

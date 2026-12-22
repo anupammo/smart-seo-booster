@@ -5,6 +5,13 @@ All notable changes to Smart SEO Booster will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-22
+
+### Added
+- SEO Guru gateway: page under Smart SEO Booster, dashboard widget and a "Check in SEO Guru" row action on published posts and pages (`includes/class-seo-guru.php`).
+- IndexNow: key generated on first use and served at `/smart-seo-booster-indexnow.txt` and `/{key}.txt`; manual "Tell search engines" form; optional automatic submission on publish/update (off by default, throttled to once a minute per post, skipped on local and development environments).
+- readme: "External services" section for IndexNow and SEO Guru.
+
 ## [2.1.0] - 2025-01-04
 
 ### Added

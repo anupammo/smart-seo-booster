@@ -27,6 +27,7 @@ if (!current_user_can('activate_plugins')) {
 delete_option('smart_seo_options');
 delete_option('smart_seo_version');
 delete_option('smart_seo_installed_date');
+delete_option('smart_seo_indexnow');
 
 // Delete site options (for multisite)
 delete_site_option('smart_seo_options');

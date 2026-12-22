@@ -3,7 +3,7 @@
  * Plugin Name: Smart SEO Booster
  * Plugin URI: https://github.com/anupammo/smart-seo-booster
  * Description: Comprehensive SEO plugin with advanced content audit, schema markup, internal link analysis, and PageSpeed Insights-style reporting. Compatible with WordPress 5.0+ through 6.8+ and modern block themes.
- * Version: 2.1.0
+ * Version: 2.2.0
  * Author: Anupam Mondal
  * Author URI: https://github.com/anupammo
  * License: GPL v2 or later
@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin version and compatibility constants
-define('SMART_SEO_VERSION', '2.1.0');
+define('SMART_SEO_VERSION', '2.2.0');
 define('SMART_SEO_MIN_WP_VERSION', '5.0');
 define('SMART_SEO_MIN_PHP_VERSION', '7.4');
 define('SMART_SEO_PLUGIN_FILE', __FILE__);

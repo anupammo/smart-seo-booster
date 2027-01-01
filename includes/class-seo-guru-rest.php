@@ -2,15 +2,17 @@
 /**
  * Signed REST routes SEO Guru calls to read and apply approved fixes, and the undo log.
  *
- * Routes (POST, JSON) under /wp-json/seo-guru/v1/: status, meta/get, meta/set, alt/set, site/get, site/set, undo.
+ * Routes (POST, JSON) under /wp-json/seo-guru/v1/: status, meta/get, meta/set, alt/set, site/get, site/set,
+ * schema/get, schema/set, undo.
  * Every request must carry X-SEO-Guru-Timestamp, X-SEO-Guru-Nonce and X-SEO-Guru-Signature = HMAC-SHA256 with the
  * secret this site gave SEO Guru when it connected. Only these can be written: the SEO title, meta description,
  * canonical URL, social (Open Graph) title, description and image, and indexing of published posts, pages and
- * products (into the SEO plugin the site already uses); missing image alt text; and the site's llms.txt. Every
+ * products (into the SEO plugin the site already uses); missing image alt text; a page's structured data (JSON-LD,
+ * schema.org only); and the site's llms.txt. Every
  * change is logged with the exact previous state, for Undo.
  *
  * @package SmartSEOBooster
- * @since 2.3.0 (more fields in 2.4.0)
+ * @since 2.3.0 (more fields in 2.4.0, structured data in 2.5.0)
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,6 +30,9 @@ class Smart_SEO_Guru_Rest {
 	const LLMS       = 'smart_seo_llms_txt';
 	const LLMS_MAX   = 20000;
 	const ALT_MAX    = 300;
+	const SCHEMA_KEY = '_seo_guru_schema';
+	const SCHEMA_HOME = 'smart_seo_home_schema';
+	const SCHEMA_MAX = 20000;
 
 	/** Post fields SEO Guru can write, with the longest value allowed (robots is index|noindex). */
 	const POST_FIELDS = array(
@@ -99,6 +104,7 @@ class Smart_SEO_Guru_Rest {
 		add_action( 'admin_init', array( __CLASS__, 'maybe_install' ) );
 		add_action( 'admin_post_smart_seo_guru_undo', array( __CLASS__, 'handle_admin_undo' ) );
 		add_action( 'init', array( __CLASS__, 'serve_llms_txt' ), 0 );
+		add_action( 'wp_head', array( __CLASS__, 'output_schema' ), 20 );
 	}
 
 	/**
@@ -162,6 +168,8 @@ class Smart_SEO_Guru_Rest {
 			'alt/set'  => 'route_alt_set',
 			'site/get' => 'route_site_get',
 			'site/set' => 'route_site_set',
+			'schema/get' => 'route_schema_get',
+			'schema/set' => 'route_schema_set',
 			'undo'     => 'route_undo',
 		);
 		foreach ( $routes as $route => $callback ) {
@@ -583,7 +591,7 @@ class Smart_SEO_Guru_Rest {
 				'pluginVersion' => SMART_SEO_VERSION,
 				'seoPlugin'     => Smart_SEO_Guru_Account::seo_plugin(),
 				'siteUrl'       => home_url( '/' ),
-				'fields'        => array_merge( array_keys( self::POST_FIELDS ), array( 'alt', 'llmsTxt' ) ),
+				'fields'        => array_merge( array_keys( self::POST_FIELDS ), array( 'alt', 'llmsTxt', 'schema' ) ),
 			)
 		);
 	}
@@ -971,6 +979,255 @@ class Smart_SEO_Guru_Rest {
 	}
 
 	/**
+	 * Where a page's structured data is kept: post meta, or an option for a home page that lists posts.
+	 *
+	 * @param string $url Address.
+	 * @return array{post_id:int,post:?WP_Post}|WP_Error
+	 */
+	private static function schema_target( $url ) {
+		if ( is_string( $url ) && self::host( $url ) === self::host( home_url( '/' ) ) && 'page' !== get_option( 'show_on_front' ) ) {
+			$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+			$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+			if ( untrailingslashit( $path ) === untrailingslashit( $home ) && ! wp_parse_url( $url, PHP_URL_QUERY ) ) {
+				return array(
+					'post_id' => 0,
+					'post'    => null,
+				);
+			}
+		}
+		$post = self::post_for_url( $url );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+		return array(
+			'post_id' => $post->ID,
+			'post'    => $post,
+		);
+	}
+
+	/**
+	 * The stored JSON-LD ('' when none).
+	 *
+	 * @param int $post_id Post id, or 0 for the home page that lists posts.
+	 * @return string
+	 */
+	public static function read_schema( $post_id ) {
+		return $post_id ? (string) get_post_meta( $post_id, self::SCHEMA_KEY, true ) : (string) get_option( self::SCHEMA_HOME, '' );
+	}
+
+	/**
+	 * Store or remove JSON-LD.
+	 *
+	 * @param int    $post_id Post id, or 0.
+	 * @param string $value   Normalised JSON, or '' to remove.
+	 */
+	private static function write_schema( $post_id, $value ) {
+		if ( $post_id ) {
+			if ( '' === $value ) {
+				delete_post_meta( $post_id, self::SCHEMA_KEY );
+			} else {
+				update_post_meta( $post_id, self::SCHEMA_KEY, wp_slash( $value ) );
+			}
+		} elseif ( '' === $value ) {
+			delete_option( self::SCHEMA_HOME );
+		} else {
+			update_option( self::SCHEMA_HOME, $value, false );
+		}
+	}
+
+	/**
+	 * Whether an array is a list (0, 1, 2 … keys). array_is_list() needs PHP 8.1; this plugin supports 7.4.
+	 *
+	 * @param array $value Array.
+	 * @return bool
+	 */
+	private static function is_list( array $value ) {
+		return array_keys( $value ) === range( 0, count( $value ) - 1 ) || array() === $value;
+	}
+
+	/**
+	 * Check one JSON-LD node: an object with a schema.org @context and an @type or @graph.
+	 *
+	 * @param mixed $node Decoded JSON.
+	 * @return bool
+	 */
+	private static function valid_schema_node( $node ) {
+		if ( ! is_array( $node ) || self::is_list( $node ) ) {
+			return false;
+		}
+		$context = isset( $node['@context'] ) ? $node['@context'] : null;
+		if ( ! is_string( $context ) || ! preg_match( '#^https?://schema\.org/?$#', $context ) ) {
+			return false;
+		}
+		if ( isset( $node['@graph'] ) ) {
+			return is_array( $node['@graph'] ) && self::is_list( $node['@graph'] ) && count( $node['@graph'] ) > 0;
+		}
+		return isset( $node['@type'] ) && ( is_string( $node['@type'] ) || ( is_array( $node['@type'] ) && self::is_list( $node['@type'] ) ) );
+	}
+
+	/**
+	 * Validate and normalise JSON-LD from SEO Guru: an object, or a list of objects, each with a schema.org
+	 * @context. '' removes it.
+	 *
+	 * @param mixed $value JSON text.
+	 * @return string|WP_Error
+	 */
+	private static function clean_schema( $value ) {
+		if ( ! is_string( $value ) ) {
+			return self::error( 'seo_guru_bad_value', __( 'Send the structured data as JSON text.', 'smart-seo-booster' ), 400 );
+		}
+		if ( '' === trim( $value ) ) {
+			return '';
+		}
+		if ( strlen( $value ) > self::SCHEMA_MAX ) {
+			return self::error( 'seo_guru_bad_value', __( 'The structured data is too long (20,000 characters at most).', 'smart-seo-booster' ), 400 );
+		}
+		$data  = json_decode( $value, true, 64 );
+		$nodes = is_array( $data ) && self::is_list( $data ) ? $data : array( $data );
+		if ( ! $nodes || count( $nodes ) !== count( array_filter( $nodes, array( __CLASS__, 'valid_schema_node' ) ) ) ) {
+			return self::error( 'seo_guru_bad_value', __( 'That isn’t schema.org JSON-LD.', 'smart-seo-booster' ), 400 );
+		}
+		return (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+
+	/**
+	 * A short description of stored JSON-LD for the change log: its types.
+	 *
+	 * @param string $value JSON.
+	 * @return string
+	 */
+	private static function schema_summary( $value ) {
+		$data = json_decode( (string) $value, true );
+		if ( ! is_array( $data ) ) {
+			return '';
+		}
+		$types = array();
+		$walk  = function ( $node ) use ( &$walk, &$types ) {
+			if ( ! is_array( $node ) ) {
+				return;
+			}
+			if ( isset( $node['@type'] ) ) {
+				foreach ( (array) $node['@type'] as $type ) {
+					if ( is_string( $type ) ) {
+						$types[] = $type;
+					}
+				}
+			}
+			$list = self::is_list( $node ) ? $node : ( isset( $node['@graph'] ) && is_array( $node['@graph'] ) ? $node['@graph'] : array() );
+			foreach ( $list as $child ) {
+				$walk( $child );
+			}
+		};
+		$walk( $data );
+		return implode( ', ', array_unique( $types ) );
+	}
+
+	/**
+	 * The `schema/get` route.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function route_schema_get( WP_REST_Request $request ) {
+		$target = self::schema_target( $request->get_param( 'url' ) );
+		if ( is_wp_error( $target ) ) {
+			return $target;
+		}
+		$value = self::read_schema( $target['post_id'] );
+		return rest_ensure_response(
+			array(
+				'postId' => $target['post_id'],
+				'schema' => array(
+					'value'  => $value,
+					'source' => '' === $value ? 'none' : 'smart-seo-booster',
+				),
+			)
+		);
+	}
+
+	/**
+	 * The `schema/set` route: the page's own JSON-LD, shown in its head in place of the automatic markup.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function route_schema_set( WP_REST_Request $request ) {
+		$value = self::clean_schema( $request->get_param( 'value' ) );
+		if ( is_wp_error( $value ) ) {
+			return $value;
+		}
+		$ok = self::check_change_id( $request->get_param( 'changeId' ) );
+		if ( is_wp_error( $ok ) ) {
+			return $ok;
+		}
+		$target = self::schema_target( $request->get_param( 'url' ) );
+		if ( is_wp_error( $target ) ) {
+			return $target;
+		}
+		if ( $target['post'] ) {
+			$ok = self::can_edit( $target['post'] );
+			if ( is_wp_error( $ok ) ) {
+				return $ok;
+			}
+		} else {
+			$account = Smart_SEO_Guru_Account::get();
+			if ( empty( $account['user_id'] ) || ! user_can( (int) $account['user_id'], 'manage_options' ) ) {
+				return self::error( 'seo_guru_forbidden', __( 'The person who connected this site can no longer change its settings.', 'smart-seo-booster' ), 403 );
+			}
+		}
+		$change_id = strtolower( $request->get_param( 'changeId' ) );
+		$before    = self::read_schema( $target['post_id'] );
+		self::write_schema( $target['post_id'], $value );
+		self::log(
+			array(
+				'change_id'    => $change_id,
+				'post_id'      => $target['post_id'],
+				'field'        => 'schema',
+				'meta_source'  => 'smart-seo-booster',
+				'before_value' => $before,
+				'after_value'  => $value,
+			)
+		);
+		return rest_ensure_response(
+			array(
+				'changeId' => $change_id,
+				'postId'   => $target['post_id'],
+				'field'    => 'schema',
+				'before'   => $before,
+				'after'    => $value,
+				'source'   => 'smart-seo-booster',
+			)
+		);
+	}
+
+	/**
+	 * The structured data SEO Guru set for the page being shown ('' when none).
+	 *
+	 * @return string
+	 */
+	public static function current_schema() {
+		if ( is_admin() ) {
+			return '';
+		}
+		if ( is_front_page() && is_home() ) {
+			return self::read_schema( 0 );
+		}
+		return is_singular() ? self::read_schema( (int) get_queried_object_id() ) : '';
+	}
+
+	/**
+	 * Print the page's structured data. JSON_HEX_TAG keeps "</script>" in any value from closing the tag.
+	 */
+	public static function output_schema() {
+		$value = self::current_schema();
+		$data  = '' === $value ? null : json_decode( $value, true );
+		if ( ! is_array( $data ) ) {
+			return;
+		}
+		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with <, > and & escaped
+	}
+
+	/**
 	 * Serve /llms.txt from the setting, when there's no real file and the setting isn't empty.
 	 */
 	public static function serve_llms_txt() {
@@ -1023,6 +1280,12 @@ class Smart_SEO_Guru_Rest {
 			} else {
 				update_option( self::LLMS, $row->before_value, false );
 			}
+		} elseif ( 'schema' === $row->field ) {
+			$post_id = (int) $row->post_id;
+			if ( self::read_schema( $post_id ) !== $row->after_value ) {
+				return $changed;
+			}
+			self::write_schema( $post_id, $row->before_value );
 		} elseif ( 'alt' === $row->field ) {
 			$raw = is_array( $raw ) ? $raw : array();
 			if ( null !== $row->after_raw && (string) get_post_field( 'post_content', $post_id, 'raw' ) !== $row->after_raw ) {
@@ -1097,7 +1360,10 @@ class Smart_SEO_Guru_Rest {
 	 * @return bool
 	 */
 	private static function can_undo( $row ) {
-		return 'llmsTxt' === $row->field ? current_user_can( 'manage_options' ) : current_user_can( 'edit_post', (int) $row->post_id );
+		if ( 'llmsTxt' === $row->field || ( 'schema' === $row->field && ! (int) $row->post_id ) ) {
+			return current_user_can( 'manage_options' );
+		}
+		return current_user_can( 'edit_post', (int) $row->post_id );
 	}
 
 	/**
@@ -1115,6 +1381,9 @@ class Smart_SEO_Guru_Rest {
 				}
 			}
 			return '';
+		}
+		if ( 'schema' === $row->field ) {
+			return self::schema_summary( $value );
 		}
 		if ( 'robots' === $row->field ) {
 			return 'noindex' === $value ? __( 'Hidden from search (noindex)', 'smart-seo-booster' ) : __( 'Can be indexed', 'smart-seo-booster' );
@@ -1201,6 +1470,7 @@ class Smart_SEO_Guru_Rest {
 			'robots'        => __( 'Indexing', 'smart-seo-booster' ),
 			'alt'           => __( 'Image alt text', 'smart-seo-booster' ),
 			'llmsTxt'       => __( 'llms.txt', 'smart-seo-booster' ),
+			'schema'        => __( 'Structured data', 'smart-seo-booster' ),
 		);
 		?>
 		<div class="card" style="max-width: 960px;">

@@ -11,6 +11,8 @@ class Smart_SEO_Schema_Generator {
 
         $options = get_option('smart_seo_options', []);
         if (empty($options['enable_schema'])) return;
+        // Structured data set from SEO Guru replaces the automatic markup on that page
+        if (class_exists('Smart_SEO_Guru_Rest') && '' !== Smart_SEO_Guru_Rest::current_schema()) return;
 
         $schema_type = self::detect_schema_type();
 
@@ -20,7 +22,7 @@ class Smart_SEO_Schema_Generator {
         $schema_data = require $schema_file;
         if (!is_array($schema_data)) return;
 
-        echo "<script type='application/ld+json'>" . wp_json_encode($schema_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
+        echo "<script type='application/ld+json'>" . wp_json_encode($schema_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . "</script>\n";
     }
 
     private static function detect_schema_type() {

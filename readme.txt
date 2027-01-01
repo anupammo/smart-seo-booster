@@ -4,7 +4,7 @@ Tags: seo, audit, schema, performance, optimization
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,10 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 
 == Changelog ==
 
+= 2.5.0 (2027-01-01) =
+* Fix: the automatic schema markup no longer contains the plugin author's details. Before, Organization and About pages listed the author's GitHub and LinkedIn, articles named him as the author, contact and services pages showed his business address and a placeholder phone number, and FAQ pages carried a made-up FAQ. Now articles credit their real author, pages without a real address are described as the site's Organization, and no FAQ markup is invented.
+* New: SEO Guru can set a page's structured data (schema.org JSON-LD), for example LocalBusiness with your address and hours, Article or Product. It replaces the automatic markup on that page and can be undone from SEO Guru or the "Changes made from SEO Guru" list.
+
 = 2.4.0 (2027-01-01) =
 * New: more fixes from SEO Guru: canonical URL, social (Open Graph) title, description and image, and indexing (index or noindex), written to your SEO plugin like the title and description.
 * New: add missing image alt text from SEO Guru. It is saved on the image in the media library and on the page's images that have none; the page's previous content is kept for Undo.
@@ -226,6 +230,9 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 * WordPress admin integration
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Important fix: the automatic schema markup no longer includes the plugin author's name, address and profiles. Also lets SEO Guru set a page's structured data, with Undo.
 
 = 2.4.0 =
 SEO Guru can now fix canonical URLs, social tags, indexing, missing image alt text and llms.txt on connected sites, each with Undo.

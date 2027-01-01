@@ -5,6 +5,14 @@ All notable changes to Smart SEO Booster will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2027-01-01
+
+### Fixed
+- Automatic schema templates (`schema/*.php`) contained the plugin author's own details, so every site with schema turned on published them: `sameAs` links to his GitHub and LinkedIn on Organization, his name as every Article's author and as the Person on About pages, his business name, street address and a placeholder phone on contact and services pages, and a made-up FAQ. Now: Organization uses only the site name, address and icon; Article credits the post's author and uses its featured image; LocalBusiness without an address falls back to Organization; About pages are an `AboutPage` about the site; FAQ markup is never invented. Output is escaped with `JSON_HEX_TAG`.
+
+### Added
+- SEO Guru protocol v1.2: `schema/get` and `schema/set` for a page's JSON-LD (an object or list of objects with a schema.org `@context` and an `@type` or `@graph`, 20,000 characters at most; `''` removes it). It is stored in the `_seo_guru_schema` post meta, or the `smart_seo_home_schema` option (not autoloaded) for a home page that lists posts. It is printed in `wp_head` and replaces the automatic markup on that page. It is logged as "Structured data" with Undo; `status.fields` includes `schema`.
+
 ## [2.4.0] - 2027-01-01
 
 ### Added

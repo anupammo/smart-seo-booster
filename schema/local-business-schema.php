@@ -1,17 +1,11 @@
 <?php
-return [
-    "@context" => "https://schema.org",
-    "@type" => "LocalBusiness",
-    "name" => "Anupam Mondal Web Solutions",
-    "image" => get_site_icon_url(),
-    "address" => [
-        "@type" => "PostalAddress",
-        "streetAddress" => "Metiari, Protapnagar, Sonarpur",
-        "addressLocality" => "South 24 Parganas",
-        "addressRegion" => "West Bengal",
-        "postalCode" => "700150",
-        "addressCountry" => "IN"
-    ],
-    "url" => home_url(),
-    "telephone" => "+91-XXXXXXXXXX"
-];
+/**
+ * A business needs its real address, so without one the site is described as an Organization. Add a full
+ * LocalBusiness (address, phone, hours) from SEO Guru (Structured data).
+ *
+ * @package SmartSEOBooster
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+return require __DIR__ . '/organization-schema.php';

@@ -30,6 +30,7 @@ delete_option('smart_seo_installed_date');
 delete_option('smart_seo_indexnow');
 delete_option('smart_seo_guru_account');
 delete_option('smart_seo_guru_db');
+delete_option('smart_seo_llms_txt');
 delete_transient('smart_seo_guru_score');
 
 // SEO Guru change log (2.3.0)

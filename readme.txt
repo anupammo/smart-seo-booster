@@ -4,7 +4,7 @@ Tags: seo, audit, schema, performance, optimization
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,7 +130,7 @@ This plugin can connect to the following services. Nothing is sent until you tak
 - Only if you press "Connect to SEO Guru" (Smart SEO → SEO Guru; your site must use HTTPS) and approve on SEO Guru:
   - the plugin sends SEO Guru your site's address, its REST API address, your WordPress, plugin and SEO plugin names and versions, and a random secret it creates. It gets back an access key (1 hour) and a renewal key (90 days, replaced each time it's used), kept in your WordPress options;
   - while connected, it reads the site's saved score from SEO Guru for the dashboard widget (at most once an hour), and tells SEO Guru when you undo one of its changes;
-  - SEO Guru can then call this site's `/wp-json/seo-guru/v1/` routes, signed with that secret, to read and change the SEO title and meta description of published posts, pages and products. It does this only when you approve a fix in SEO Guru. Changes are written to the SEO plugin you use (Yoast SEO, Rank Math, All in One SEO, SEOPress, or Smart SEO Booster's own fields), listed on the SEO Guru page, and can be undone there.
+  - SEO Guru can then call this site's `/wp-json/seo-guru/v1/` routes, signed with that secret, to read and change the SEO title, meta description, canonical URL, social (Open Graph) tags and indexing of published posts, pages and products, missing image alt text (on the image and the page), and the site's llms.txt. It does this only when you approve a fix in SEO Guru. Changes are written to the SEO plugin you use (Yoast SEO, Rank Math, All in One SEO, SEOPress, or Smart SEO Booster's own fields), listed on the SEO Guru page, and can be undone there.
   - "Disconnect" ends the connection on SEO Guru and deletes the keys from your site.
 - Terms: https://seoguru.anupammondal.in/terms · Privacy: https://seoguru.anupammondal.in/privacy
 
@@ -174,6 +174,12 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 6. **Settings Panel** - Easy-to-use configuration options
 
 == Changelog ==
+
+= 2.4.0 (2027-01-01) =
+* New: more fixes from SEO Guru: canonical URL, social (Open Graph) title, description and image, and indexing (index or noindex), written to your SEO plugin like the title and description.
+* New: add missing image alt text from SEO Guru. It is saved on the image in the media library and on the page's images that have none; the page's previous content is kept for Undo.
+* New: llms.txt. Publish it from SEO Guru; Smart SEO Booster serves it at /llms.txt (unless the site already has a real llms.txt file, which is never changed).
+* Undo restores exactly what was stored before, for every field. The change log shows the new fields, and llms.txt by its first line.
 
 = 2.3.0 (2027-01-01) =
 * New: Connect to SEO Guru (OAuth with PKCE, HTTPS sites). Shows "Connected as …", the site's saved score on the SEO Guru page and the dashboard widget, and Disconnect.
@@ -221,6 +227,9 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 
 == Upgrade Notice ==
 
+= 2.4.0 =
+SEO Guru can now fix canonical URLs, social tags, indexing, missing image alt text and llms.txt on connected sites, each with Undo.
+
 = 2.3.0 =
 Connect your site to your SEO Guru account to keep its score there and apply approved title and description fixes with Undo. Nothing is sent until you connect.
 
@@ -247,7 +256,7 @@ We welcome contributions! Visit our [GitHub repository](https://github.com/anupa
 
 == Privacy Policy ==
 
-Smart SEO Booster does not collect or transmit any personal data. All analysis is performed locally on your WordPress installation. External services are contacted only for the actions you take, listed under "External services": IndexNow when you send pages (or switch on automatic sending), and SEO Guru only after you press "Connect to SEO Guru". When connected, SEO Guru receives your site's address and software versions, and the titles and descriptions it reads or changes on your published pages; the email address shown ("Connected as …") comes from your SEO Guru account and is stored in your WordPress options until you disconnect.
+Smart SEO Booster does not collect or transmit any personal data. All analysis is performed locally on your WordPress installation. External services are contacted only for the actions you take, listed under "External services": IndexNow when you send pages (or switch on automatic sending), and SEO Guru only after you press "Connect to SEO Guru". When connected, SEO Guru receives your site's address and software versions, and the SEO fields, image alt text and llms.txt it reads or changes on your published pages; the email address shown ("Connected as …") comes from your SEO Guru account and is stored in your WordPress options until you disconnect.
 
 == Credits ==
 

@@ -5,6 +5,17 @@ All notable changes to Smart SEO Booster will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2027-01-01
+
+### Added
+- SEO Guru protocol v1.1 (`includes/class-seo-guru-rest.php`): `meta/get` and `meta/set` also handle `canonical`, `ogTitle`, `ogDescription`, `ogImage` and `robots` (index/noindex) for Yoast SEO, Rank Math, All in One SEO, SEOPress and Smart SEO Booster's own fields; `status.fields` lists them.
+- `alt/set`: alt text for an image, on its media library item (`_wp_attachment_image_alt`) and on the page's `<img>` tags that have none (WP_HTML_Tag_Processor; size variants and `wp-image-<id>` match).
+- `site/get` and `site/set` for llms.txt, stored in the `smart_seo_llms_txt` option and served at `/llms.txt` (text/plain, noindex) unless a real file exists.
+
+### Changed
+- Change log table version 2: `before_raw`, `after_raw` and `detail` columns. Undo puts back the exact stored state (every meta key or AIOSEO column the field touched, the previous post content for alt text), and refuses if it was edited since.
+- The SEO Guru page lists the new fields and shows llms.txt by its first line, with a "Served by Smart SEO Booster · View" row.
+
 ## [2.3.0] - 2027-01-01
 
 ### Added

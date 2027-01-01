@@ -319,6 +319,10 @@ class Smart_SEO_SEO_Guru {
 				<div class="notice notice-error is-dismissible"><p><?php echo esc_html( $message ); ?></p></div>
 			<?php endif; ?>
 
+			<?php Smart_SEO_Guru_Account::render_card(); ?>
+
+			<?php Smart_SEO_Guru_Rest::render_changes(); ?>
+
 			<div class="card" style="max-width: 760px;">
 				<h2><?php esc_html_e( 'Full audit in SEO Guru', 'smart-seo-booster' ); ?></h2>
 				<p><?php esc_html_e( 'SEO Guru checks any page from your phone or computer: a score out of 100, the fixes that matter most with copy-paste code, real-visitor speed over six months, and a PDF report for clients.', 'smart-seo-booster' ); ?></p>
@@ -397,11 +401,16 @@ class Smart_SEO_SEO_Guru {
 	 * Dashboard widget body.
 	 */
 	public static function render_dashboard_widget() {
+		$line = Smart_SEO_Guru_Account::is_connected() ? Smart_SEO_Guru_Account::score_line() : '';
 		?>
-		<p><?php esc_html_e( 'See your site’s SEO score, the fixes that matter most and real-visitor speed in SEO Guru.', 'smart-seo-booster' ); ?></p>
+		<?php if ( $line ) : ?>
+			<p><strong><?php echo esc_html( $line ); ?></strong> <?php esc_html_e( 'in your SEO Guru account.', 'smart-seo-booster' ); ?></p>
+		<?php else : ?>
+			<p><?php esc_html_e( 'See your site’s SEO score, the fixes that matter most and real-visitor speed in SEO Guru.', 'smart-seo-booster' ); ?></p>
+		<?php endif; ?>
 		<p>
 			<a class="button button-primary" href="<?php echo esc_url( self::audit_url( home_url( '/' ) ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Audit this site', 'smart-seo-booster' ); ?></a>
-			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ); ?>"><?php esc_html_e( 'IndexNow settings', 'smart-seo-booster' ); ?></a>
+			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ); ?>"><?php echo Smart_SEO_Guru_Account::is_connected() ? esc_html__( 'SEO Guru settings', 'smart-seo-booster' ) : esc_html__( 'Connect and IndexNow', 'smart-seo-booster' ); ?></a>
 		</p>
 		<?php
 	}

@@ -28,6 +28,13 @@ delete_option('smart_seo_options');
 delete_option('smart_seo_version');
 delete_option('smart_seo_installed_date');
 delete_option('smart_seo_indexnow');
+delete_option('smart_seo_guru_account');
+delete_option('smart_seo_guru_db');
+delete_transient('smart_seo_guru_score');
+
+// SEO Guru change log (2.3.0)
+global $wpdb;
+$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}ssb_seo_guru_changes"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 // Delete site options (for multisite)
 delete_site_option('smart_seo_options');

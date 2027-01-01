@@ -4,7 +4,7 @@ Tags: seo, audit, schema, performance, optimization
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,11 @@ This plugin can connect to the following services. Nothing is sent until you tak
 
 **SEO Guru** (seoguru.anupammondal.in, by the author of this plugin)
 - What is sent: nothing automatically. The "Audit in SEO Guru" and "Check in SEO Guru" links open SEO Guru in your browser with the page address filled in. SEO Guru may then read your public key file at `/smart-seo-booster-indexnow.txt`.
+- Only if you press "Connect to SEO Guru" (Smart SEO → SEO Guru; your site must use HTTPS) and approve on SEO Guru:
+  - the plugin sends SEO Guru your site's address, its REST API address, your WordPress, plugin and SEO plugin names and versions, and a random secret it creates. It gets back an access key (1 hour) and a renewal key (90 days, replaced each time it's used), kept in your WordPress options;
+  - while connected, it reads the site's saved score from SEO Guru for the dashboard widget (at most once an hour), and tells SEO Guru when you undo one of its changes;
+  - SEO Guru can then call this site's `/wp-json/seo-guru/v1/` routes, signed with that secret, to read and change the SEO title and meta description of published posts, pages and products. It does this only when you approve a fix in SEO Guru. Changes are written to the SEO plugin you use (Yoast SEO, Rank Math, All in One SEO, SEOPress, or Smart SEO Booster's own fields), listed on the SEO Guru page, and can be undone there.
+  - "Disconnect" ends the connection on SEO Guru and deletes the keys from your site.
 - Terms: https://seoguru.anupammondal.in/terms · Privacy: https://seoguru.anupammondal.in/privacy
 
 == Frequently Asked Questions ==
@@ -170,6 +175,11 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 
 == Changelog ==
 
+= 2.3.0 (2027-01-01) =
+* New: Connect to SEO Guru (OAuth with PKCE, HTTPS sites). Shows "Connected as …", the site's saved score on the SEO Guru page and the dashboard widget, and Disconnect.
+* New: apply the fixes you approve in SEO Guru (SEO title and meta description) to published posts, pages and products, written to Yoast SEO, Rank Math, All in One SEO, SEOPress or Smart SEO Booster's own fields, never two sets of tags. Requests from SEO Guru are signed (HMAC with the site's own secret, 5-minute window, each used once).
+* New: list of changes made from SEO Guru with Undo. An undo in wp-admin is reported back to SEO Guru; a field edited since is left as it is.
+
 = 2.2.0 (2026-12-22) =
 * New: SEO Guru page, dashboard widget and "Check in SEO Guru" link on published posts and pages.
 * New: IndexNow. The key is served at /smart-seo-booster-indexnow.txt; send pages now, or automatically on publish and update (opt-in).
@@ -211,6 +221,9 @@ Yes, we provide support through the WordPress.org support forums. For priority s
 
 == Upgrade Notice ==
 
+= 2.3.0 =
+Connect your site to your SEO Guru account to keep its score there and apply approved title and description fixes with Undo. Nothing is sent until you connect.
+
 = 2.2.0 =
 Adds IndexNow (tell Bing and others about new and updated pages) and one-click audits in SEO Guru.
 
@@ -234,7 +247,7 @@ We welcome contributions! Visit our [GitHub repository](https://github.com/anupa
 
 == Privacy Policy ==
 
-Smart SEO Booster does not collect or transmit any personal data. All analysis is performed locally on your WordPress installation. No external services are contacted during normal plugin operation.
+Smart SEO Booster does not collect or transmit any personal data. All analysis is performed locally on your WordPress installation. External services are contacted only for the actions you take, listed under "External services": IndexNow when you send pages (or switch on automatic sending), and SEO Guru only after you press "Connect to SEO Guru". When connected, SEO Guru receives your site's address and software versions, and the titles and descriptions it reads or changes on your published pages; the email address shown ("Connected as …") comes from your SEO Guru account and is stored in your WordPress options until you disconnect.
 
 == Credits ==
 

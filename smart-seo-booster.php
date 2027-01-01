@@ -3,7 +3,7 @@
  * Plugin Name: Smart SEO Booster
  * Plugin URI: https://github.com/anupammo/smart-seo-booster
  * Description: Comprehensive SEO plugin with advanced content audit, schema markup, internal link analysis, and PageSpeed Insights-style reporting. Compatible with WordPress 5.0+ through 6.8+ and modern block themes.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: Anupam Mondal
  * Author URI: https://github.com/anupammo
  * License: GPL v2 or later
@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin version and compatibility constants
-define('SMART_SEO_VERSION', '2.2.0');
+define('SMART_SEO_VERSION', '2.3.0');
 define('SMART_SEO_MIN_WP_VERSION', '5.0');
 define('SMART_SEO_MIN_PHP_VERSION', '7.4');
 define('SMART_SEO_PLUGIN_FILE', __FILE__);
@@ -125,6 +125,12 @@ function smart_seo_activate() {
     // Clear any existing caches
     delete_transient('smart_seo_audit_cache');
     delete_transient('smart_seo_schema_cache');
+
+    // SEO Guru change log table (2.3.0)
+    require_once SMART_SEO_PLUGIN_DIR . 'includes/class-seo-guru.php';
+    require_once SMART_SEO_PLUGIN_DIR . 'includes/class-seo-guru-account.php';
+    require_once SMART_SEO_PLUGIN_DIR . 'includes/class-seo-guru-rest.php';
+    Smart_SEO_Guru_Rest::install();
 
     // Schedule cleanup event (if needed in future)
     if (!wp_next_scheduled('smart_seo_cleanup')) {

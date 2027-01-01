@@ -5,6 +5,14 @@ All notable changes to Smart SEO Booster will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2027-01-01
+
+### Added
+- Connect to SEO Guru (`includes/class-seo-guru-account.php`): OAuth 2.1 with PKCE (client `wordpress`), the token exchange, registering the site with a random secret, refresh with rotation (an ended connection is forgotten), Disconnect (ends the connection on SEO Guru and revokes the key), and the saved score on the SEO Guru page and dashboard widget (cached 1 hour). HTTPS sites only.
+- Signed REST routes for SEO Guru (`includes/class-seo-guru-rest.php`): `/wp-json/seo-guru/v1/status`, `meta/get`, `meta/set`, `undo`; HMAC-SHA256 over timestamp, nonce, method, route and body hash; 5-minute window; each nonce used once. Writes only the SEO title and meta description of published content, into Yoast SEO, Rank Math, All in One SEO, SEOPress or Smart SEO Booster's own fields.
+- Change log table `{prefix}ssb_seo_guru_changes` with Undo in wp-admin (reported back to SEO Guru); removed on uninstall.
+- readme: "External services" and privacy sections describe the connection.
+
 ## [2.2.0] - 2026-12-22
 
 ### Added
